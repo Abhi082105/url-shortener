@@ -1,13 +1,28 @@
+const cors = require("cors");
 const express = require("express");
 const mongoose = require("mongoose");
+const dns = require("dns");
 
 require("dotenv").config();
 
-const { connectRedis } = require("./config/redis");
+// Fix DNS resolution for local development
+if (process.env.NODE_ENV !== "production") {
+  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+}
 
+const { connectRedis } = require("./config/redis");
 const { redirectLimiter } = require("./middleware/rateLimitMiddleware");
 
 const app = express();
+
+// CORS configuration
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 
 // Body parsing middleware
 app.use(express.json());
@@ -29,7 +44,7 @@ app.get("/", (req, res) => {
   res.send("URL Shortener API is running");
 });
 
-// Root-level short URL redirection with rate limiting
+// Root-level short URL redirection
 app.get("/:shortCode", redirectLimiter, redirectUrl);
 
 // MongoDB connection
@@ -38,14 +53,12 @@ mongoose
   .then(async () => {
     console.log("MongoDB connected");
 
-    // Redis connection
     try {
       await connectRedis();
     } catch (error) {
       console.error("Redis connection failed:", error.message);
     }
 
-    // Start Express server
     const PORT = process.env.PORT || 5000;
 
     app.listen(PORT, () => {
