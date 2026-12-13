@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -35,10 +34,7 @@ function Dashboard() {
 
   const startIndex = (currentPage - 1) * urlsPerPage;
 
-  const currentUrls = filteredUrls.slice(
-    startIndex,
-    startIndex + urlsPerPage
-  );
+  const currentUrls = filteredUrls.slice(startIndex, startIndex + urlsPerPage);
 
   // Fetch dashboard data
   const fetchDashboard = useCallback(async () => {
@@ -95,7 +91,7 @@ function Dashboard() {
   // Delete URL
   const handleDelete = async (shortCode) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this URL?"
+      "Are you sure you want to delete this URL?",
     );
 
     if (!confirmed) return;
@@ -113,7 +109,7 @@ function Dashboard() {
   const handleEdit = async (url) => {
     const updatedUrl = window.prompt(
       "Enter the new destination URL:",
-      url.originalUrl
+      url.originalUrl,
     );
 
     if (updatedUrl === null) return;
@@ -143,7 +139,7 @@ function Dashboard() {
 
     const newExpiry = window.prompt(
       "Enter expiry date and time (YYYY-MM-DDTHH:mm). Leave blank for Never:",
-      currentExpiry
+      currentExpiry,
     );
 
     if (newExpiry === null) return;
@@ -199,7 +195,6 @@ function Dashboard() {
 
   return (
     <div className="dashboard-container">
-
       {/* Header */}
       <header>
         <h1>URL Shortener Dashboard</h1>
@@ -275,22 +270,20 @@ function Dashboard() {
 
             {/* URL Cards */}
             {currentUrls.map((url) => {
-              const shortUrl = `http://localhost:5000/${url.shortCode}`;
+              const shortUrl = `${import.meta.env.VITE_API_URL}/${url.shortCode}`;
 
               // Determine URL status
               const isExpired =
-                url.expiresAt &&
-                new Date(url.expiresAt) <= new Date();
+                url.expiresAt && new Date(url.expiresAt) <= new Date();
 
               const status = !url.expiresAt
                 ? "No Expiry"
                 : isExpired
-                ? "Expired"
-                : "Active";
+                  ? "Expired"
+                  : "Active";
 
               return (
                 <div key={url._id} className="url-card">
-
                   {/* URL Status */}
                   <div className="url-status">
                     <strong>Status:</strong>
@@ -300,8 +293,8 @@ function Dashboard() {
                         status === "Active"
                           ? "status-active"
                           : status === "Expired"
-                          ? "status-expired"
-                          : "status-no-expiry"
+                            ? "status-expired"
+                            : "status-no-expiry"
                       }`}
                     >
                       {status}
@@ -311,18 +304,12 @@ function Dashboard() {
                   {/* Short URL */}
                   <p>
                     Short URL:{" "}
-                    <a
-                      href={shortUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
+                    <a href={shortUrl} target="_blank" rel="noreferrer">
                       {shortUrl}
                     </a>
                   </p>
 
-                  <button onClick={() => handleCopy(shortUrl)}>
-                    Copy
-                  </button>
+                  <button onClick={() => handleCopy(shortUrl)}>Copy</button>
 
                   {/* Original URL */}
                   <p>Original URL: {url.originalUrl}</p>
@@ -339,9 +326,7 @@ function Dashboard() {
                   </p>
 
                   {/* URL Actions */}
-                  <button onClick={() => handleEdit(url)}>
-                    Edit
-                  </button>
+                  <button onClick={() => handleEdit(url)}>Edit</button>
 
                   <button onClick={() => handleEditExpiration(url)}>
                     Edit Expiration
@@ -365,10 +350,7 @@ function Dashboard() {
             {/* Pagination Controls */}
             {totalPages > 1 && (
               <div className="pagination-container">
-                <button
-                  onClick={handlePrevious}
-                  disabled={currentPage === 1}
-                >
+                <button onClick={handlePrevious} disabled={currentPage === 1}>
                   Previous
                 </button>
 
