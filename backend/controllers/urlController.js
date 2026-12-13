@@ -87,7 +87,7 @@ const createShortUrl = async (req, res) => {
     return res.status(201).json({
       message: "Short URL created successfully",
       originalUrl: newUrl.originalUrl,
-      shortUrl: `http://localhost:5000/${newUrl.shortCode}`,
+      shortUrl: `${process.env.BACKEND_URL || "http://localhost:5000"}/${newUrl.shortCode}`,
       expiresAt: newUrl.expiresAt,
     });
   } catch (error) {
