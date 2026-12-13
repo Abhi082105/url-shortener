@@ -1,16 +1,24 @@
 const { createClient } = require("redis");
 
+const redisUrl = process.env.REDIS_URL;
+
+if (!redisUrl) {
+  throw new Error("REDIS_URL is missing from environment variables");
+}
+
 const redisClient = createClient({
-  url: "redis://127.0.0.1:6379",
+  url: redisUrl,
 });
 
 redisClient.on("error", (err) => {
-  console.error("Redis Client Error:", err);
+  console.error("Redis Client Error:", err.message);
 });
 
 const connectRedis = async () => {
-  await redisClient.connect();
-  console.log("Redis connected");
+  if (!redisClient.isOpen) {
+    await redisClient.connect();
+    console.log("Redis connected successfully");
+  }
 };
 
 module.exports = { redisClient, connectRedis };
